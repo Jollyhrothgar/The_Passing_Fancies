@@ -1184,6 +1184,34 @@ input, select, textarea {
 			background-color: #000000;
 		}
 
+		/* Tall screens (phones, portrait tablets): show the whole photo
+		   edge-to-edge, fading into a blurred copy that fills the rest. */
+		@media (max-aspect-ratio: 1/1) {
+
+			#bg {
+				background: #131519 url("../../images/bg-blur.jpg") center / cover no-repeat;
+			}
+
+			#bg:after {
+				--band: 66.72vw; /* rendered photo height: 100vw * 1281 / 1920 */
+				--pos: 0.15; /* 0 = photo at top of screen, 0.5 = centered, 1 = bottom */
+				--top: calc(var(--pos) * (100% - var(--band)));
+				background-size: 100% auto;
+				background-position: center calc(var(--pos) * 100%);
+				-webkit-mask-image: linear-gradient(to bottom,
+					transparent var(--top),
+					#000 calc(var(--top) + 8vw),
+					#000 calc(var(--top) + var(--band) - 14vw),
+					transparent calc(var(--top) + var(--band)));
+				mask-image: linear-gradient(to bottom,
+					transparent var(--top),
+					#000 calc(var(--top) + 8vw),
+					#000 calc(var(--top) + var(--band) - 14vw),
+					transparent calc(var(--top) + var(--band)));
+			}
+
+		}
+
 /* Wrapper */
 
 	#wrapper {
