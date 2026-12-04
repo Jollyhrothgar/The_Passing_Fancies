@@ -15,6 +15,8 @@
 		width: 100%;
 		height: 100vh;
 		z-index: 1;
+		// Blurred copy of the photo, visible above/below it on tall screens.
+		background: #131519 url('../../images/bg-blur.jpg') center / cover no-repeat;
 
 		&:before, &:after {
 			content: '';
@@ -66,24 +68,30 @@
 			}
 		}
 
-		// Tall screens (phones, portrait tablets): show the whole photo
-		// edge-to-edge, fading into a blurred copy that fills the rest.
-		@media (max-aspect-ratio: 1/1) {
-			background: #131519 url('../../images/bg-blur.jpg') center / cover no-repeat;
-
-			&:after {
-				--band: 66.72vw; // rendered photo height: 100vw * 1281 / 1920
-				--pos: 0.15; // 0 = photo at top of screen, 0.5 = centered, 1 = bottom
-				--top: calc(var(--pos) * (100% - var(--band)));
-				background-size: 100% auto;
-				background-position: center calc(var(--pos) * 100%);
-				$mask: linear-gradient(to bottom,
-					transparent var(--top),
-					#000 calc(var(--top) + 8vw),
-					#000 calc(var(--top) + var(--band) - 14vw),
-					transparent calc(var(--top) + var(--band)));
-				-webkit-mask-image: $mask;
-				mask-image: $mask;
-			}
+		// Background photo sizing. Wide screens: the photo covers the screen.
+		// Narrower/taller screens: it zooms out smoothly until it fits the
+		// width, and a blurred copy (the #bg background) fills the space above
+		// and below. Every value is a continuous function of the window size,
+		// so resizing never jumps between the desktop and phone looks.
+		&:after {
+			// Photo height when it fits the width: 100vw * 1281 / 1920.
+			--fit: 66.72vw;
+			// Rendered photo height: cover wider than ~6:5, fit width narrower than ~4:5.
+			--h: max(var(--fit), min(100vh, 116.5vw - 39.8vh));
+			// Blurred space left when the photo is shorter than the screen.
+			--gap: max(0px, 100vh - var(--h));
+			// Centered when covering, near the top when not.
+			--top: calc(0.5 * min(0px, 100vh - var(--h)) + 0.15 * var(--gap));
+			--fade-top: min(8vw, 0.1 * var(--gap));
+			--fade-bottom: min(14vw, 0.25 * var(--gap));
+			--mask: linear-gradient(to bottom,
+				transparent var(--top),
+				#000 calc(var(--top) + var(--fade-top)),
+				#000 calc(var(--top) + var(--h) - var(--fade-bottom)),
+				transparent calc(var(--top) + var(--h)));
+			background-size: auto var(--h);
+			background-position: center var(--top);
+			-webkit-mask-image: var(--mask);
+			mask-image: var(--mask);
 		}
 	}
